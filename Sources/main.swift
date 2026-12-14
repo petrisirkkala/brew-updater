@@ -133,6 +133,8 @@ class App: NSObject, NSApplicationDelegate {
     var timer: Timer?
     var lastRefresh: Date?
     let defaults = UserDefaults.standard
+    let checkInterval: TimeInterval = 6 * 60 * 60
+    let retryInterval: TimeInterval = 60 * 60
     func applicationDidFinishLaunching(_ notification: Notification) {
         item.button?.image = NSImage(systemSymbolName: "shippingbox", accessibilityDescription: "Brew-päivitykset")
         rebuild()
@@ -145,8 +147,10 @@ class App: NSObject, NSApplicationDelegate {
            lastRefresh == nil || date > lastRefresh! {
             lastRefresh = date; check(); return
         }
-        let last = defaults.object(forKey: "lastCheck") as? Date ?? .distantPast
-        if Date().timeIntervalSince(last) >= 86400 { check() }
+        let next = defaults.object(forKey: "nextCheck") as? Date
+            ?? (defaults.object(forKey: "lastCheck") as? Date)?.addingTimeInterval(checkInterval)
+            ?? .distantPast
+        if Date() >= next { check() }
     }
     func add(_ menu: NSMenu, _ title: String, _ action: Selector? = nil) {
         let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -155,7 +159,22 @@ class App: NSObject, NSApplicationDelegate {
     }
     func rebuild() {
         let menu = NSMenu()
+        // Informational rows have no action, but still need normal text contrast.
+        // AppKit would otherwise disable and dim them automatically.
+        menu.autoenablesItems = false
         add(menu, status)
+        add(menu, defaults.bool(forKey: "paused")
+            ? "Tila: tarkistus, ei automaattisia päivityksiä"
+            : "Tila: tarkistus ja pienet päivitykset")
+        add(menu, "Automaattinen tarkistus 6 tunnin välein")
+        if let last = defaults.object(forKey: "lastSuccessfulCheck") as? Date {
+            let formatter = DateFormatter()
+            formatter.dateStyle = .short
+            formatter.timeStyle = .short
+            add(menu, "Viimeksi tarkistettu \(formatter.string(from: last))")
+        } else {
+            add(menu, "Onnistunutta tarkistusta ei vielä kirjattu")
+        }
         menu.addItem(.separator())
         let blocked = packages.contains { !$0.cask && !$0.small && !$0.pinned }
         for p in packages {
@@ -182,16 +201,20 @@ class App: NSObject, NSApplicationDelegate {
             }
             DispatchQueue.main.async {
                 self.busy = false
-                // Retry failures after one hour rather than every minute.
-                self.defaults.set(Date().addingTimeInterval(-82800), forKey: "lastCheck")
                 switch result {
                 case .success(let list):
-                    self.defaults.set(Date(), forKey: "lastCheck")
+                    let now = Date()
+                    self.defaults.set(now, forKey: "lastCheck")
+                    self.defaults.set(now, forKey: "lastSuccessfulCheck")
+                    self.defaults.set(now.addingTimeInterval(self.checkInterval), forKey: "nextCheck")
                     self.packages = list
                     self.status = list.isEmpty ? "Kaikki ajan tasalla" : "\(list.count) päivitystä saatavilla"
                     let blocked = list.contains { !$0.cask && !$0.small && !$0.pinned }
                     if !self.defaults.bool(forKey: "paused"), !blocked, list.contains(where: { $0.small }) { self.launch("--small") }
-                case .failure(let error): self.status = error.localizedDescription
+                case .failure(let error):
+                    // Retry without replacing the last successful check's timestamp.
+                    self.defaults.set(Date().addingTimeInterval(self.retryInterval), forKey: "nextCheck")
+                    self.status = error.localizedDescription
                 }
                 self.rebuild()
             }

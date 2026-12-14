@@ -1,6 +1,6 @@
 # BrewUpdater
 
-Kevyt Swift/macOS-valikkorivisovellus, joka tarkistaa Homebrew-päivitykset kerran vuorokaudessa. Tarkistus tehdään käynnistyksessä, jos edellisestä tarkistuksesta on vähintään vuorokausi, sekä heräämisen jälkeen seuraavalla minuutilla. Koneen ollessa sammutettuna päivityksiä ei ajeta.
+Kevyt Swift/macOS-valikkorivisovellus, joka tarkistaa Homebrew-päivitykset kuuden tunnin välein. Tarkistus tehdään käynnistyksessä, jos edellisestä tarkistuksesta on vähintään kuusi tuntia, sekä heräämisen jälkeen seuraavalla minuutilla. Koneen ollessa sammutettuna päivityksiä ei ajeta.
 
 ## Käyttöönotto
 
@@ -23,9 +23,9 @@ Pelkkä rakentaminen ilman asennusta: `zsh scripts/build.sh`. Sovellus löytyy p
 - Homebrew voi päivittää myös riippuvuuksia ja riippuvaisia paketteja. Siksi kaikki pienet formula-päivitykset odottavat, jos yksikin lukitsematon formula tarvitsee suuren tai epäselvän päivityksen. Näin odottavaa suurta päivitystä ei ajeta riippuvuuden kautta. Uudet riippuvuudet voidaan asentaa normaalisti.
 - Versiot tarkistetaan uudelleen Terminalissa juuri ennen päivitystä. Samanaikaiset tämän sovelluksen päivitysajot estetään tiedostolukolla. Muita Homebrew-käyttöliittymiä tai käsin tehtyjä ajoja lukko ei estä.
 
-Klikkaa ikonia nähdäksesi paketit ja versiot. Numero kertoo odottavien päivitysten määrän. `Päivitä kaikki…` kysyy vahvistuksen ja ajaa `brew upgrade` Terminalissa. `Keskeytä automaattiset päivitykset` säilyttää päivittäiset tarkistukset. Suurista muutoksista ilmoitetaan ikonissa ja avautuvassa valikossa; erillistä macOS-banneria ei lähetetä.
+Klikkaa ikonia nähdäksesi paketit ja versiot. Numero kertoo odottavien päivitysten määrän. Valikossa näkyvät automaattisen tarkistuksen väli sekä viimeisimmän onnistuneen tarkistuksen päivämäärä ja kellonaika. Epäonnistunut tarkistus ei muuta tätä aikaa. `Päivitä kaikki…` kysyy vahvistuksen ja ajaa `brew upgrade` Terminalissa. `Keskeytä automaattiset päivitykset` säilyttää kuuden tunnin välein tehtävät tarkistukset. Suurista muutoksista ilmoitetaan ikonissa ja avautuvassa valikossa; erillistä macOS-banneria ei lähetetä.
 
-Tarkistukset ajetaan taustalla, varsinaiset päivitykset Terminalissa. Epäonnistunutta tarkistusta yritetään uudelleen tunnin kuluttua. Päivitysvirheen tiedot näkyvät Terminalissa; seuraava automaattinen yritys tehdään seuraavan vuorokauden tarkistuksessa. Päivityksiä ei voi perua sovelluksesta.
+Tarkistukset ajetaan taustalla, varsinaiset päivitykset Terminalissa. Epäonnistunutta tarkistusta yritetään uudelleen tunnin kuluttua. Päivitysvirheen tiedot näkyvät Terminalissa; seuraava automaattinen yritys tehdään seuraavassa kuuden tunnin välein tehtävässä tarkistuksessa. Päivityksiä ei voi perua sovelluksesta.
 
 ## Poistaminen
 
