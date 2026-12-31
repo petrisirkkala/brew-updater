@@ -3,7 +3,7 @@ set -euo pipefail
 cd "${0:A:h}/.."
 app="$PWD/build/BrewUpdater.app"
 mkdir -p "$app/Contents/MacOS"
-swiftc -module-cache-path "$PWD/build/ModuleCache" Sources/main.swift -o "$app/Contents/MacOS/BrewUpdater" -framework Cocoa
+swiftc -module-cache-path "$PWD/build/ModuleCache" Sources/*.swift -o "$app/Contents/MacOS/BrewUpdater" -framework Cocoa
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -16,6 +16,6 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>NSAppleEventsUsageDescription</key><string>Päivitykset suoritetaan Terminalissa.</string>
 </dict></plist>
 PLIST
-identity="${CODE_SIGN_IDENTITY:-D3B8839543ED58527BAE5DE8EE42F4722538EDCA}"
+identity="${CODE_SIGN_IDENTITY:--}"
 codesign --force --sign "$identity" "$app"
 echo "Valmis: $app"
